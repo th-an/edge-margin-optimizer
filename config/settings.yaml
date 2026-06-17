@@ -1,0 +1,70 @@
+# Edge Margin Optimizer — Main Configuration
+# All paths are relative to project root unless absolute
+
+scraping:
+  playwright:
+    headless: true
+    timeout_ms: 30000
+    max_concurrent_pages: 3
+    user_agent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+  output_dir: "data/raw"
+  retry_attempts: 3
+  retry_delay_seconds: 5
+
+pos:
+  type: "csv"                    # csv | sqlite | odbc
+  csv_path: "data/processed/pos_export.parquet"
+  date_column: "sale_date"
+  sku_column: "sku"
+  price_column: "unit_price"
+  quantity_column: "quantity_sold"
+
+weather:
+  api_url: "https://api.openweathermap.org/data/2.5/weather"
+  api_key_env: "OPENWEATHER_API_KEY"
+  regions:
+    - "northeast"
+    - "midwest"
+    - "southeast"
+    - "west"
+  poll_interval_minutes: 60
+  lat: 40.7128
+  lon: -74.0060
+
+footfall:
+  source: "csv"                  # csv | api
+  csv_path: "data/processed/footfall.parquet"
+
+vector:
+  embedding_model: "all-MiniLM-L6-v2"
+  index_dim: 384
+  index_host: "127.0.0.1"
+  index_port: 8765
+  top_k_analogues: 5
+  similarity_threshold: 0.6
+
+sandbox:
+  template: "base"
+  timeout_seconds: 30
+  memory_mb: 512
+
+engine:
+  max_workers: null              # null = use os.cpu_count()
+  category_timeout_seconds: 120
+
+elasticity:
+  default_elasticity: -1.5       # fallback when data is insufficient
+  min_markdown_pct: 5.0
+  max_markdown_pct: 50.0
+  revenue_impact_min_significant: 100.0
+
+output:
+  markdown_path: "data/outputs/recommendations.md"
+  csv_path: "data/outputs/markdown_prices.csv"
+  include_charts: false
+
+agent:
+  provider: "anthropic"
+  model_id: "claude-3-5-sonnet-20241022"
+  api_key_env: "ANTHROPIC_API_KEY"
+  max_steps: 10

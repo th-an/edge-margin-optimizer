@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""
+Markdown Optimization Script — Runs INSIDE E2B Firecracker Sandbox.
+
+Extends elasticity calculation with markdown optimization that finds the price
+point maximizing margin contribution within business constraints.
+
+    Margin Contribution = (P - C) * Q(P)
+
+Where:
+    P     = price point
+    C     = cost price
+    Q(P)  = quantity demanded at price P (derived from elasticity)
+
+Optimization constraints:
+    - Price never below cost + minimum margin
+    - Markdown never exceeds max_markdown_pct
+    - Quantity never exceeds stock on hand
+"""
+
+import argparse
+import csv
+import json
+import math
+import sys
+from typing import Any
+
+_FORBIDDEN_MODULES = {"os", "subprocess", "socket", "shutil"}
+for _mod in _FORBIDDEN_MODULES:
+    if _mod in sys.modules:
+        del sys.modules[_mod]
+
+
+def optimize_markdown(
+    current_price: float,
+    cost_price: float,
+    competitor_avg_price: float,
+    daily_sales: float,
+    stock_on_hand: int,
+    elasticity: float,
+    min_margin_pct: float = {{ min_margin_pct | default(0.05) }},
+    max_markdown_pct: float = {{ max_markdown_pct | default(0.50) }},
+) -> dict[str, Any]:
+    floor_price = cost_price * (1 + min_margin_pct)
+    max_discount_price = current_price * (1 - max_markdown_pct)
+    lower_bound = max(floor_price, max_discount_price)
+    upper_bound = current_price * 1.05
+
+    candidates = []
+    step = (upper_bound - lower_bound) / {{ grid_steps | default(20) }} if upper_bound > lower_bound else 1
+
+    price = lower_bound
+    while price <= upper_bound:
+        if price <= 0:
+            price += step
+            continue
+        q = daily_sales * (price / current_price) ** elasticity
+        q = min(q, stock_on_hand)
+        q = max(0, q)
+        margin_contribution = (price - cost_price) * q
+        revenue = price * q
+        candidates.append({
+            "price": price,
+            "quantity": q,
+            "margin_contribution": margin_contribution,
+            "revenue": revenue,
+        })
+        price += step
+
+    if not candidates:
+        return _fallback(current_price, cost_price, daily_sales, stock_on_hand, elasticity)
+
+    best = max(candidates, key=lambda c: c["margin_contribution"])
+    markdown_pct = ((current_price - best["price"]) / current_price) * 100 if current_price > 0 else 0
+
+    return {
+        "current_price": round(current_price, 2),
+        "cost_price": round(cost_price, 2),
+        "competitor_avg_price": round(competitor_avg_price, 2),
+        "price_elasticity": round(elasticity, 4),
+        "optimal_price": round(best["price"], 2),
+        "optimal_markdown_pct": round(markdown_pct, 2),
+        "forecasted_quantity": int(best["quantity"]),
+        "revenue_impact": round(best["revenue"] - current_price * daily_sales, 2),
+        "margin_contribution": round(best["margin_contribution"], 2),
+        "confidence": round(min(abs(elasticity) / 3.0, 1.0), 2),
+    }
+
+
+def _fallback(
+    price: float, cost: float, sales: float, stock: int, elasticity: float
+) -> dict[str, Any]:
+    return {
+        "current_price": round(price, 2),
+        "cost_price": round(cost, 2),
+        "competitor_avg_price": round(price, 2),
+        "price_elasticity": round(elasticity, 4),
+        "optimal_price": round(price, 2),
+        "optimal_markdown_pct": 0.0,
+        "forecasted_quantity": int(sales),
+        "revenue_impact": 0.0,
+        "margin_contribution": (price - cost) * sales,
+        "confidence": 0.0,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Markdown Optimizer")
+    parser.add_argument("--input", required=True, help="Path to input CSV")
+    parser.add_argument("--output", required=True, help="Path to output JSON")
+    args = parser.parse_args()
+
+    results: list[dict[str, Any]] = []
+
+    with open(args.input, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            try:
+                result = optimize_markdown(
+                    current_price=float(row["current_price"]),
+                    cost_price=float(row["cost_price"]),
+                    competitor_avg_price=float(row["competitor_avg_price"]),
+                    daily_sales=float(row["daily_sales"]),
+                    stock_on_hand=int(row.get("stock_on_hand", 9999)),
+                    elasticity=float(row.get("analogue_elasticity", -1.0)),
+                )
+                result["sku"] = row["sku"]
+                results.append(result)
+            except (ValueError, KeyError):
+                continue
+
+    with open(args.output, "w") as f:
+        json.dump({"results": results}, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+categories:
+  - name: outerwear
+    product_families:
+      - jackets
+      - coats
+      - rainwear
+    seasonal_peak: winter
+    typical_elasticity_range: [-2.5, -0.8]
+    margin_threshold_pct: 30
+
+  - name: sportswear
+    product_families:
+      - activewear
+      - athletic_shoes
+      - gym_accessories
+    seasonal_peak: spring
+    typical_elasticity_range: [-2.0, -0.5]
+    margin_threshold_pct: 25
+
+  - name: accessories
+    product_families:
+      - hats
+      - gloves
+      - scarves
+      - bags
+    seasonal_peak: winter
+    typical_elasticity_range: [-1.5, -0.3]
+    margin_threshold_pct: 40

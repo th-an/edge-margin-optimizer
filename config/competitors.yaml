@@ -1,0 +1,26 @@
+competitors:
+  - name: "CompetitorA"
+    base_url: "https://www.competitora.com"
+    category_urls:
+      outerwear: "https://www.competitora.com/men/jackets-coats"
+      sportswear: "https://www.competitora.com/men/activewear"
+      accessories: "https://www.competitora.com/accessories"
+    selectors:
+      product_card: ".product-tile"
+      product_name: ".product-name"
+      price: ".sales-price .value"
+      original_price: ".original-price .value"
+    currency: "USD"
+
+  - name: "CompetitorB"
+    base_url: "https://www.competitorb.com"
+    category_urls:
+      outerwear: "https://www.competitorb.com/outerwear"
+      sportswear: "https://www.competitorb.com/sportswear"
+      accessories: "https://www.competitorb.com/accessories"
+    selectors:
+      product_card: "[data-testid='product-grid-item']"
+      product_name: "[data-testid='product-title']"
+      price: "[data-testid='current-price']"
+      original_price: "[data-testid='was-price']"
+    currency: "USD"
