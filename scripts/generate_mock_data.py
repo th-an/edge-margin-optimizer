@@ -11,7 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.shared.constants import PROCESSED_DIR, RAW_DIR
+from src.shared.constants import PROCESSED_DIR
 from src.shared.models import Category
 
 

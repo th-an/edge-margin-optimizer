@@ -154,7 +154,6 @@ def pipeline_visualization():
     for i, (num, title, desc) in enumerate(steps):
         with cols[i]:
             is_active = active and active >= i + 1
-            css_class = "done" if (active and active > i + 1 or st.session_state.get("pipeline_complete")) else ("active" if is_active else "")
             border = "#22c55e" if (active and active > i + 1 or st.session_state.get("pipeline_complete")) else ("#6366f1" if is_active else "#3d3d5c")
             st.markdown(f"""
             <div style="text-align:center; padding:16px 8px; border-radius:12px; margin:4px;
@@ -229,18 +228,18 @@ def run_vector_step():
                 return True
 
             # Get real weather and footfall data instead of hardcoded values
-            from src.connectors.weather_connector import WeatherConnector
             from src.connectors.footfall_connector import FootfallConnector
-            
+            from src.connectors.weather_connector import WeatherConnector
+
             weather_connector = WeatherConnector()
             footfall_connector = FootfallConnector()
-            
+
             weather_alerts = weather_connector.fetch_alerts(
                 lat=config.weather.lat, lon=config.weather.lon
             )
             weather_desc = weather_connector.get_weather_description(weather_alerts)
             footfall_avg = footfall_connector.get_average_footfall()
-            
+
             # Fallback to defaults if connectors fail
             if not weather_desc:
                 weather_desc = "moderate rain, seasonal transition"
@@ -339,13 +338,13 @@ def run_sandbox_step():
 
 
 def compute_elasticity_sandbox(category: Category, pos_records, competitor_prices) -> list[ElasticityOutput]:
-    from src.orchestrator.agent import MarkdownOptimizerAgent
+    import csv
+    import io
+
     from src.orchestrator.elasticity_builder import ElasticityScriptBuilder
     from src.sandbox.e2b_executor import E2BExecutor
     from src.sandbox.validator import SandboxValidator
     from src.shared.config_loader import get_config
-    import csv
-    import io
 
     config = get_config()
     default_elasticity = config.elasticity.default_elasticity
@@ -587,7 +586,7 @@ def control_panel():
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        dry_run = st.checkbox("Dry run (plan only)", value=False)
+        st.checkbox("Dry run (plan only)", value=False)
     with col2:
         skip_scraper = st.checkbox("Skip scraper", value=False)
     with col3:
@@ -609,7 +608,6 @@ def control_panel():
 
         st.session_state.pipeline_complete = True
         st.session_state.active_step = 5
-        st.balloons()
 
     if st.button("🔄 Reset", use_container_width=True):
         for k in list(st.session_state.keys()):

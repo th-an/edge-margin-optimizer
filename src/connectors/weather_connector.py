@@ -4,10 +4,9 @@ import os
 from datetime import UTC, datetime
 
 import httpx
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from ..shared.config_loader import get_config
-from ..shared.exceptions import WeatherConnectorError
 from ..shared.logging_config import get_logger
 from ..shared.models import WeatherAlert
 
@@ -51,13 +50,13 @@ class WeatherConnector:
                 return []
             response.raise_for_status()
             data = response.json()
-            
+
             # Convert current weather to a WeatherAlert format
             weather = data.get("weather", [{}])[0]
             main = data.get("main", {})
             wind = data.get("wind", {})
             rain = data.get("rain", {})
-            
+
             alert = WeatherAlert(
                 alert_id=str(data.get("id", "")),
                 region=data.get("name", "unknown"),

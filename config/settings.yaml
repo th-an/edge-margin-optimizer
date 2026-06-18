@@ -65,6 +65,6 @@ output:
 
 agent:
   provider: "anthropic"
-  model_id: "claude-3-5-sonnet-20241022"
+  model_id: "anthropic/claude-3-5-sonnet-20241022"
   api_key_env: "ANTHROPIC_API_KEY"
   max_steps: 10

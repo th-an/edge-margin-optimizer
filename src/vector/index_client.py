@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 import httpx
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from ..shared.config_loader import get_config
-from ..shared.models import AnalogueRequest, AnalogueResponse, AnalogueResult
 from ..shared.exceptions import IndexNotReadyError, IndexQueryError
 from ..shared.logging_config import get_logger
+from ..shared.models import AnalogueRequest, AnalogueResponse, AnalogueResult
 
 logger = get_logger(__name__)
 

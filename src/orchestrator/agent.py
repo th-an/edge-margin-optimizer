@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import io
-import json
 import os
 import re
 
@@ -24,7 +23,6 @@ from ..shared.models import (
 )
 from ..vector.index_client import IndexClient
 from .elasticity_builder import ElasticityScriptBuilder
-from .prompt_templates import SYSTEM_PROMPT
 
 logger = get_logger(__name__)
 
@@ -212,9 +210,9 @@ class MarkdownOptimizerAgent:
         config = get_config()
         month = analogues[0].date.split("-")[1] if analogues else "6"
         try:
-            month_int = int(month)
+            int(month)
         except (ValueError, IndexError):
-            month_int = 6
+            pass
 
         # Get category-specific config
         category_config = None

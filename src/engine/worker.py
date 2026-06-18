@@ -5,7 +5,6 @@ from typing import Any
 
 from ..connectors.pos_connector import POSConnector
 from ..orchestrator.agent import MarkdownOptimizerAgent
-from ..shared.config_loader import get_config
 from ..shared.logging_config import get_logger
 from ..shared.models import (
     AnalogueResult,
@@ -33,7 +32,6 @@ def run_category_pipeline(
     analogues_parsed = [AnalogueResult(**a) for a in analogues_data]
 
     try:
-        config = get_config()
         index_client = IndexClient(host=index_host, port=index_port)
         agent = MarkdownOptimizerAgent(
             index_client=index_client,

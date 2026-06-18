@@ -27,14 +27,14 @@ class ElasticityScriptBuilder:
         grid_steps: int = 20,
     ) -> str:
         config = get_config()
-        
+
         # Use category-specific config if available
         if min_margin_pct is None:
             for cat_def in config.categories:
                 if cat_def.name == category.value:
                     min_margin_pct = cat_def.margin_threshold_pct / 100.0
                     break
-        
+
         # Fall back to global config
         if min_margin_pct is None:
             min_margin_pct = config.elasticity.min_markdown_pct / 100.0
@@ -47,7 +47,7 @@ class ElasticityScriptBuilder:
             max_markdown_pct=max_markdown_pct,
             grid_steps=grid_steps,
         )
-        
+
         logger.debug(
             "built optimization script",
             category=category.value,

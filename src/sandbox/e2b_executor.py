@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import time
 
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from ..shared.config_loader import get_config
 from ..shared.constants import E2B_WORK_DIR
